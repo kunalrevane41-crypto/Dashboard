@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>realme Phone Sales Dashboard (Demo)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>Realme Phone Sales</h1>
+    </div>
+    <div class="controls">
+      <label>Year
+        <select id="year"></select>
+      </label>
+      <label>Month
+        <select id="month"></select>
+      </label>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Cards -->
+    <div class="stats">
+      <section class="card stat-card">
+        <span class="stat-label" id="monthLabel"></span>
+        <strong class="stat-value" id="monthSales"></strong>
+        <small class="stat-badge" id="monthChange"></small>
+      </section>
+
+      <section class="card stat-card">
+        <span class="stat-label" id="yearLabel"></span>
+        <strong class="stat-value" id="yearSales"></strong>
+        <small class="stat-badge" id="yearChange"></small>
+      </section>
+    </div>
+
+    <!-- Monthly Chart -->
+    <section class="card">
+      <h2 id="monthTitle"></h2>
+      <div class="scroll">
+        <div class="chart" id="monthChart"></div>
+      </div>
+    </section>
+
+    <!-- Yearly Chart -->
+    <section class="card">
+      <h2>Phones sold per year</h2>
+      <div class="scroll">
+        <div class="chart" id="yearChart"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
