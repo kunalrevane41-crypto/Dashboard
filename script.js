@@ -29,20 +29,52 @@ function updateChangeBadge(elementId, now, before, period) {
   el.classList.add(isUp ? 'up' : 'down');
 }
 
-// Draws a clickable bar chart
-function drawChart(id, labels, values, selected, onPick) {
-  const max = Math.max(...values);
-  $(id).replaceChildren(...values.map((value, i) => {
-    const button = document.createElement('button');
+// Draws a clickable bar chart. Buttons are reused, so bars animate and keyboard focus stays.
+// "earlier" is optional: faded bars showing the same months one year before.
+function drawChart(id, labels, values, selected, onPick, earlier) {
+  const chart = $(id);
+  const max = Math.max(...values, ...(earlier || []));
+
+  if (chart.children.length !== values.length) {
+    chart.replaceChildren(...values.map(() => {
+      const button = document.createElement('button');
+      button.innerHTML = '<span class="value"></span><span class="bars"><b></b><i></i></span><span class="name"></span>';
+      return button;
+    }));
+  }
+
+  values.forEach((value, i) => {
+    const button = chart.children[i];
+    const before = earlier ? earlier[i] : 0;
+    const height = n => `${(n / max) * 175}px`;
+
     button.setAttribute('aria-pressed', i === selected);
-    button.innerHTML = `
-      <span class="value">${(value / 1000).toFixed(1)}k</span>
-      <i style="height:${(value / max) * 175}px"></i>
-      <span>${labels[i]}</span>
-    `;
+    button.title = `${labels[i]}: ${format(value)}` + (before ? ` (year before: ${format(before)})` : '');
+    button.querySelector('.value').textContent = `${(value / 1000).toFixed(1)}k`;
+    button.querySelector('.name').textContent = labels[i];
+    button.querySelector('.bars').style.height = height(Math.max(value, before));
+    button.querySelector('i').style.height = height(value);
+    button.querySelector('b').style.height = height(before);
     button.onclick = () => onPick(i);
-    return button;
-  }));
+  });
+}
+
+// Writes a plain-English summary of the selected year and month
+function updateInsight(year, month) {
+  const values = data[year];
+  const best = values.indexOf(Math.max(...values));
+  const above = (values[best] / (total(year) / 12) - 1) * 100;
+  let text = `${MONTHS[best]} was the best month of ${year}, ${above.toFixed(0)}% above the monthly average.`;
+
+  const before = data[year - 1]?.[month];
+  if (before) {
+    const change = (values[month] / before - 1) * 100;
+    text += ` ${MONTHS[month]} ${year} was ${change >= 0 ? 'up' : 'down'} ${Math.abs(change).toFixed(1)}% on ${MONTHS[month]} ${year - 1}.`;
+  }
+  $('insight').textContent = text;
+  $('legend').textContent = data[year - 1]
+    ? `Solid bars: ${year}. Faded bars: ${year - 1}.`
+    : `No ${year - 1} data to compare.`;
 }
 
 // Updates everything on the page
@@ -64,7 +96,8 @@ function render() {
   drawChart('monthChart', MONTHS, data[year], month, i => {
     $('month').value = i;
     render();
-  });
+  }, data[year - 1]);
+  updateInsight(year, month);
   drawChart('yearChart', YEARS, YEARS.map(total), YEARS.indexOf(year), i => {
     $('year').value = YEARS[i];
     render();
