@@ -204,13 +204,35 @@ h2 {
   opacity: 0.75;
 }
 
-.chart i {
+.chart .bars {
+  position: relative;
   display: block;
   width: 100%;
   max-width: 48px;
+  transition: height 0.3s ease;
+}
+
+.chart .bars b,
+.chart i {
+  position: absolute;
+  bottom: 0;
+  transition: height 0.3s ease, background 0.2s ease, transform 0.15s ease;
+}
+
+.chart .bars b {
+  left: 0;
+  width: 100%;
+  background: var(--bar);
+  opacity: 0.45;
+  border-radius: 6px 6px 2px 2px;
+}
+
+.chart i {
+  display: block;
+  left: 18%;
+  width: 64%;
   background: var(--bar);
   border-radius: 6px 6px 2px 2px;
-  transition: height 0.3s ease, background 0.2s ease, transform 0.15s ease;
 }
 
 .chart button:hover i {
@@ -230,4 +252,20 @@ h2 {
 .chart button[aria-pressed="true"] i {
   background: var(--pick);
   box-shadow: 0 4px 10px rgba(255, 201, 21, 0.35);
+}
+.insight {
+  margin: -8px 0 4px;
+  font-weight: 600;
+}
+
+.legend {
+  margin: 0 0 16px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart * {
+    transition: none !important;
+  }
 }
